@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, shrink-to-fit=yes, minimal-ui">
+  <title>TABACH777 — магазин подов, жиж и снюсов</title>
+  <!-- Telegram Web App SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0f0f0f;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 8px;
+      margin: 0;
+    }
+
+    /* Контейнер приложения — имитация мобильного экрана */
+    .app-container {
+      width: 100%;
+      max-width: 420px;
+      background: #1a1a1a;
+      border-radius: 28px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(212, 168, 67, 0.2);
+      overflow: hidden;
+      min-height: 95vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      margin: 0 auto;
+      border: 1px solid #2c2c2c;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #1f1f1f 0%, #141414 100%);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #d4a84333;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+
+    .logo {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #ffffff;
+      text-shadow: 0 0 12px #d4a84380;
+    }
+
+    .logo span {
+      color: #d4a843;
+    }
+
+    .cart-icon {
+      background: #2a2a2a;
+      border: 1px solid #d4a843;
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      color: #fff;
+      box-shadow: 0 0 10px rgba(212, 168, 67, 0.3);
+    }
+
+    .cart-icon:active {
+      background: #d4a843;
+      transform: scale(0.94);
+      color: #000;
+    }
+
+    .cart-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: #d4a843;
+      color: #000;
+      font-weight: bold;
+      font-size: 0.8rem;
+      border-radius: 20px;
+      padding: 2px 8px;
+      min-width: 22px;
+      text-align: center;
+      box-shadow: 0 2px 6px black;
+      display: none;
+    }
+
+    /* Основной экран */
+    .screen {
+      flex: 1;
+      padding: 20px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      overflow-y: auto;
+      background: #1a1a1a;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Заголовки и текст */
+    h2 {
+      color: #ffffff;
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .gold-text {
+      color: #d4a843;
+    }
+
+    .message-box {
+      background: #252525;
+      border: 1px solid #d4a84340;
+      border-radius: 20px;
+      padding: 24px 18px;
+      text-align: center;
+      color: #dddddd;
+      font-size: 1.1rem;
+      line-height: 1.5;
+    }
+
+    /* Кнопки */
+    button {
+      background: #2a2a2a;
+      border: 1px solid #d4a843;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 1.1rem;
+      padding: 16px 20px;
+      border-radius: 18px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: #222;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+
+    button:active {
+      background: #d4a843;
+      color: #000;
+      border-color: #fff;
+      transform: scale(0.97);
+    }
+
+    button.primary {
+      background: #d4a843;
+      color: #000;
+      font-weight: 700;
+      border: none;
+    }
+
+    button.primary:active {
+      background: #c29b30;
+    }
+
+    button:disabled {
+      background: #3a3a3a;
+      border-color: #555;
+      color: #888;
+      box-shadow: none;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    .back-btn {
+      background: #2a2a2a;
+      border: 1px solid #555;
+      font-size: 1rem;
+    }
+
+    /* Сетки карточек */
+    .cards-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .product-card {
+      background: #232323;
+      border: 1px solid #333;
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.6);
+    }
+
+    .image-placeholder {
+      background: #3a3a3a;
+      width: 100%;
+      height: 150px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #aaa;
+      font-weight: 500;
+      border: 1px dashed #d4a843;
+    }
+
+    .color-selector {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 6px 0;
+    }
+
+    .color-option {
+      background: #2e2e2e;
+      border: 2px solid #444;
+      padding: 10px 16px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-weight: 600;
+      color: #ccc;
+      transition: 0.2s;
+    }
+
+    .color-option.selected {
+      border-color: #d4a843;
+      background: #d4a843;
+      color: #000;
+      font-weight: 700;
+    }
+
+    select, input, textarea {
+      background: #2a2a2a;
+      border: 1px solid #d4a84360;
+      border-radius: 14px;
+      padding: 14px 16px;
+      color: white;
+      font-size: 1rem;
+      width: 100%;
+      margin-top: 4px;
+      outline: none;
+    }
+
+    textarea {
+      resize: vertical;
+    }
+
+    .summary-block {
+      background: #1e1e1e;
+      border-radius: 18px;
+      padding: 16px;
+      border: 1px solid #d4a843;
+    }
+
+    .flex-row {
+      display: flex;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+<div class="app-container" id="appContainer">
+  <!-- Header с корзиной -->
+  <div class="header">
+    <div class="logo">TABACH<span>777</span></div>
+    <div class="cart-icon" id="cartIconButton">
+      🛒
+      <span class="cart-badge" id="cartBadge">0</span>
+    </div>
+  </div>
+
+  <!-- Экраны -->
+  <div id="subscriptionScreen" class="screen">
+    <div class="message-box">
+      <h2 style="font-size:1.5rem;">🔒 Доступ ограничен</h2>
+      <p style="margin: 14px 0;">Для доступа подпишись на канал<br><strong style="color:#d4a843;">t.me/tabach777</strong></p>
+      <button id="checkSubscriptionBtn" class="primary">✅ Проверить подписку</button>
+      <p style="font-size:0.8rem; margin-top:16px; color:#aaa;">После подписки нажми кнопку</p>
+    </div>
+  </div>
+
+  <!-- Главный экран категорий -->
+  <div id="categoriesScreen" class="screen hidden">
+    <h2>Выбери категорию</h2>
+    <div class="cards-grid" style="gap:20px;">
+      <button id="toPodsBtn">🚬 Поды</button>
+      <button id="toLiquidBtn">💨 Жижа</button>
+      <button id="toSnusBtn">🧊 Снюсы</button>
+    </div>
+  </div>
+
+  <!-- Категория Поды -->
+  <div id="podsScreen" class="screen hidden">
+    <button class="back-btn" id="backFromPodsBtn">🔙 Назад в меню</button>
+    <h2>🚬 Поды</h2>
+    <div class="cards-grid">
+      <div class="product-card">
+        <div class="image-placeholder">Фото товара</div>
+        <h3 style="color:white;">Aegis Hero 5</h3>
+        <p style="color:#ccc;">Компактный и мощный под. Отличная автономия и вкусопередача.</p>
+        <p style="color:#d4a843; font-weight:bold;">2 300₽</p>
+        <button id="viewAegisBtn">Смотреть</button>
+      </div>
+      <div class="product-card">
+        <div class="image-placeholder">Фото товара</div>
+        <h3 style="color:white;">Hros 5 Mini</h3>
+        <p style="color:#ccc;">1 900₽</p>
+        <button disabled style="opacity:0.6;">Смотреть (демо)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Жижа заглушка -->
+  <div id="liquidScreen" class="screen hidden">
+    <button class="back-btn" id="backFromLiquidBtn">🔙 Назад в меню</button>
+    <div class="message-box" style="margin-top:30px;">
+      <h2>💨 Жижа</h2>
+      <p>Скоро появится</p>
+    </div>
+  </div>
+
+  <!-- Снюсы заглушка -->
+  <div id="snusScreen" class="screen hidden">
+    <button class="back-btn" id="backFromSnusBtn">🔙 Назад в меню</button>
+    <div class="message-box" style="margin-top:30px;">
+      <h2>🧊 Снюсы</h2>
+      <p>Скоро появится</p>
+    </div>
+  </div>
+
+  <!-- Карточка товара Aegis Hero 5 -->
+  <div id="productDetailScreen" class="screen hidden">
+    <button class="back-btn" id="backToPodsFromDetailBtn">🔙 Назад к подам</button>
+    <div class="product-card" style="border-color:#d4a843;">
+      <div class="image-placeholder">Фото товара</div>
+      <h2>Aegis Hero 5</h2>
+      <p>Компактный и мощный под. Отличная автономия и вкусопередача.</p>
+      <div>
+        <p style="color:white; margin-bottom:6px;">🎨 Цвет:</p>
+        <div class="color-selector" id="colorSelector">
+          <span class="color-option selected" data-color="Белый">Белый</span>
+          <span class="color-option" data-color="Синий">Синий</span>
+          <span class="color-option" data-color="Чёрный">Чёрный</span>
+        </div>
+      </div>
+      <p style="font-size:1.5rem; font-weight:bold; color:#d4a843;">2 300₽</p>
+      <button id="orderAegisBtn" class="primary">🛒 Оформить заказ</button>
+    </div>
+  </div>
+
+  <!-- Экран оформления заказа -->
+  <div id="orderScreen" class="screen hidden">
+    <button class="back-btn" id="cancelOrderBtn">❌ Отменить заказ</button>
+    <h2>Оформление</h2>
+    <div id="orderSummaryPreview" class="summary-block" style="margin-bottom:8px;"></div>
+    
+    <label style="color:white;">Способ получения</label>
+    <select id="deliveryMethod">
+      <option value="samovyvoz">Самовывоз (бесплатно)</option>
+      <option value="courier">По Москве курьером (+300₽)</option>
+    </select>
+
+    <div id="pickupBlock">
+      <label style="color:white;">Пункт самовывоза</label>
+      <select id="pickupPoint">
+        <option value="ВДНХ">ВДНХ</option>
+        <option value="Выхино">Выхино</option>
+      </select>
+    </div>
+
+    <div id="addressBlock" class="hidden">
+      <label style="color:white;">Адрес доставки</label>
+      <input type="text" id="addressInput" placeholder="Улица, дом, квартира">
+    </div>
+
+    <label style="color:white;">Дата (минимум завтра)</label>
+    <input type="date" id="dateInput">
+
+    <label style="color:white;">Время</label>
+    <select id="timeSelect"></select>
+
+    <label style="color:white;">Комментарий (необязательно)</label>
+    <textarea id="commentInput" placeholder="Ваш комментарий..."></textarea>
+
+    <div class="summary-block" id="totalBlock">
+      <span style="color:white;">💰 Итого: <span id="totalPrice">2 300</span>₽</span>
+    </div>
+
+    <button id="confirmOrderBtn" disabled>✅ Подтвердить заказ</button>
+  </div>
+
+  <!-- Экран подтверждения заказа -->
+  <div id="successScreen" class="screen hidden">
+    <div class="message-box" style="border-color:#d4a843;">
+      <h2 style="color:#d4a843;">✅ Заказ подтверждён!</h2>
+      <div id="successDetails" style="text-align:left; margin:16px 0;"></div>
+      <button id="writeManagerBtn" class="primary" style="margin-bottom:12px;">💬 Написать менеджеру</button>
+      <button id="toCatalogFromSuccessBtn">🏠 В каталог</button>
+    </div>
+  </div>
+
+  <!-- Мини-корзина (экран просмотра) -->
+  <div id="cartScreen" class="screen hidden">
+    <button class="back-btn" id="closeCartBtn">🔙 Назад</button>
+    <h2>🛒 Корзина</h2>
+    <div id="cartContent"></div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // Инициализация Telegram WebApp
+    const tg = window.Telegram?.WebApp;
+    const isTelegram = !!tg;
+    
+    // Если не в Telegram, используем заглушку для теста (sendData будет недоступен)
+    if (!isTelegram) {
+      console.warn("Telegram WebApp SDK не загружен. Работаем в браузере без Telegram.");
+    }
+
+    // Состояние приложения
+    const state = {
+      subscriptionChecked: false,
+      currentProduct: {
+        name: 'Aegis Hero 5',
+        price: 2300,
+        color: 'Белый'
+      },
+      order: {
+        deliveryMethod: 'samovyvoz',
+        pickupPoint: 'ВДНХ',
+        address: '',
+        date: '',
+        time: '09:00',
+        comment: ''
+      },
+      cart: [] // для счетчика корзины (упрощенно)
+    };
+
+    // DOM элементы
+    const screens = {
+      subscription: document.getElementById('subscriptionScreen'),
+      categories: document.getElementById('categoriesScreen'),
+      pods: document.getElementById('podsScreen'),
+      liquid: document.getElementById('liquidScreen'),
+      snus: document.getElementById('snusScreen'),
+      productDetail: document.getElementById('productDetailScreen'),
+      order: document.getElementById('orderScreen'),
+      success: document.getElementById('successScreen'),
+      cart: document.getElementById('cartScreen')
+    };
+
+    // Показ экрана
+    function showScreen(screenElement) {
+      Object.values(screens).forEach(s => s.classList.add('hidden'));
+      if (screenElement) screenElement.classList.remove('hidden');
+    }
+
+    // Генерация номера заказа
+    function generateOrderNumber() {
+      const digits = Math.floor(1000 + Math.random() * 9000);
+      return `#TAB-${digits}`;
+    }
+
+    // Обновление счетчика корзины (для демо используем состояние текущего заказа)
+    function updateCartBadge() {
+      const badge = document.getElementById('cartBadge');
+      const hasOrder = state.order.date !== '' || state.cart.length > 0; // упрощенно
+      if (state.order.date) {
+        badge.style.display = 'flex';
+        badge.textContent = '1';
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+
+    // Заполнение времени
+    function populateTimeOptions() {
+      const select = document.getElementById('timeSelect');
+      select.innerHTML = '';
+      for (let h = 9; h <= 21; h++) {
+        for (let m = 0; m < 60; m += 30) {
+          if (h === 21 && m > 0) continue;
+          const hour = h.toString().padStart(2, '0');
+          const min = m.toString().padStart(2, '0');
+          const time = `${hour}:${min}`;
+          const option = document.createElement('option');
+          option.value = time;
+          option.textContent = time;
+          select.appendChild(option);
+        }
+      }
+    }
+
+    // Установка минимальной даты (завтра)
+    function setMinDate() {
+      const dateInput = document.getElementById('dateInput');
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const yyyy = tomorrow.getFullYear();
+      const mm = String(tomorrow.getMonth() + 1).padStart(2, '0');
+      const dd = String(tomorrow.getDate()).padStart(2, '0');
+      dateInput.min = `${yyyy}-${mm}-${dd}`;
+      if (!dateInput.value) dateInput.value = `${yyyy}-${mm}-${dd}`;
+    }
+
+    // Проверка валидности формы заказа
+    function checkOrderFormValid() {
+      const method = document.getElementById('deliveryMethod').value;
+      const date = document.getElementById('dateInput').value;
+      const time = document.getElementById('timeSelect').value;
+      let valid = true;
+      if (!date || !time) valid = false;
+      if (method === 'courier') {
+        const addr = document.getElementById('addressInput').value.trim();
+        if (!addr) valid = false;
+      }
+      return valid;
+    }
+
+    // Обновление итогов и кнопки
+    function updateOrderSummaryAndTotal() {
+      const method = document.getElementById('deliveryMethod').value;
+      const deliveryCost = method === 'courier' ? 300 : 0;
+      const total = state.currentProduct.price + deliveryCost;
+      document.getElementById('totalPrice').textContent = total;
+      
+      const confirmBtn = document.getElementById('confirmOrderBtn');
+      confirmBtn.disabled = !checkOrderFormValid();
+
+      // Обновление превью в заказе
+      const previewDiv = document.getElementById('orderSummaryPreview');
+      const color = state.currentProduct.color;
+      const point = document.getElementById('pickupPoint').value;
+      const addr = document.getElementById('addressInput').value;
+      previewDiv.innerHTML = `
+        <strong>${state.currentProduct.name}</strong> (${color})<br>
+        <span style="color:#d4a843;">${state.currentProduct.price}₽</span>
+      `;
+    }
+
+    // Обработка переключения способа доставки
+    function toggleDeliveryBlocks() {
+      const method = document.getElementById('deliveryMethod').value;
+      document.getElementById('pickupBlock').classList.toggle('hidden', method !== 'samovyvoz');
+      document.getElementById('addressBlock').classList.toggle('hidden', method !== 'courier');
+      updateOrderSummaryAndTotal();
+    }
+
+    // Сбор данных заказа
+    function collectOrderData() {
+      const method = document.getElementById('deliveryMethod').value;
+      const deliveryCost = method === 'courier' ? 300 : 0;
+      return {
+        number: generateOrderNumber(),
+        product: state.currentProduct.name,
+        color: state.currentProduct.color,
+        price: state.currentProduct.price,
+        deliveryMethod: method === 'samovyvoz' ? 'Самовывоз' : 'Курьером',
+        address: method === 'samovyvoz' ? document.getElementById('pickupPoint').value : document.getElementById('addressInput').value,
+        date: document.getElementById('dateInput').value,
+        time: document.getElementById('timeSelect').value,
+        comment: document.getElementById('commentInput').value || '—',
+        total: state.currentProduct.price + deliveryCost
+      };
+    }
+
+    // Отправка данных менеджеру
+    function sendOrderToManager(orderData) {
+      const message = `🆕 НОВЫЙ ЗАКАЗ!\n🆔 Номер: ${orderData.number}\n📦 Товар: ${orderData.product}\n🎨 Цвет: ${orderData.color}\n💰 Цена: ${orderData.price}₽\n🚚 Способ получения: ${orderData.deliveryMethod}\n📍 Пункт/Адрес: ${orderData.address}\n📅 Дата: ${orderData.date}\n⏰ Время: ${orderData.time}\n💬 Комментарий: ${orderData.comment}\n💰 Итого: ${orderData.total}₽`;
+      
+      if (tg && tg.sendData) {
+        tg.sendData(message);
+      } else {
+        // Фолбэк: открыть чат с менеджером
+        window.open('https://t.me/tabachka_777', '_blank');
+      }
+    }
+
+    // Показать успех
+    function showSuccess(orderData) {
+      const details = document.getElementById('successDetails');
+      details.innerHTML = `
+        <p><strong>🆔 ${orderData.number}</strong></p>
+        <p>📦 ${orderData.product} (${orderData.color})</p>
+        <p>🚚 ${orderData.deliveryMethod}: ${orderData.address}</p>
+        <p>📅 ${orderData.date} в ${orderData.time}</p>
+        <p>💰 ${orderData.total}₽</p>
+      `;
+      showScreen(screens.success);
+      updateCartBadge();
+    }
+
+    // Инициализация событий
+    function bindEvents() {
+      // Проверка подписки
+      document.getElementById('checkSubscriptionBtn').addEventListener('click', () => {
+        // В реальном приложении нужна проверка через Telegram API.
+        // Здесь эмулируем успешную проверку.
+        state.subscriptionChecked = true;
+        showScreen(screens.categories);
+      });
+
+      // Категории
+      document.getElementById('toPodsBtn').addEventListener('click', () => showScreen(screens.pods));
+      document.getElementById('toLiquidBtn').addEventListener('click', () => showScreen(screens.liquid));
+      document.getElementById('toSnusBtn').addEventListener('click', () => showScreen(screens.snus));
+
+      // Назад из категорий
+      document.getElementById('backFromPodsBtn').addEventListener('click', () => showScreen(screens.categories));
+      document.getElementById('backFromLiquidBtn').addEventListener('click', () => showScreen(screens.categories));
+      document.getElementById('backFromSnusBtn').addEventListener('click', () => showScreen(screens.categories));
+
+      // Деталь товара
+      document.getElementById('viewAegisBtn').addEventListener('click', () => {
+        state.currentProduct = { name: 'Aegis Hero 5', price: 2300, color: 'Белый' };
+        document.querySelectorAll('#colorSelector .color-option').forEach(el => el.classList.remove('selected'));
+        document.querySelector('#colorSelector [data-color="Белый"]').classList.add('selected');
+        showScreen(screens.productDetail);
+      });
+
+      document.getElementById('backToPodsFromDetailBtn').addEventListener('click', () => showScreen(screens.pods));
+
+      // Выбор цвета
+      document.getElementById('colorSelector').addEventListener('click', (e) => {
+        if (e.target.classList.contains('color-option')) {
+          document.querySelectorAll('#colorSelector .color-option').forEach(el => el.classList.remove('selected'));
+          e.target.classList.add('selected');
+          state.currentProduct.color = e.target.dataset.color;
+        }
+      });
+
+      // Оформить заказ
+      document.getElementById('orderAegisBtn').addEventListener('click', () => {
+        setMinDate();
+        populateTimeOptions();
+        document.getElementById('deliveryMethod').value = 'samovyvoz';
+        document.getElementById('pickupPoint').value = 'ВДНХ';
+        document.getElementById('addressInput').value = '';
+        document.getElementById('commentInput').value = '';
+        toggleDeliveryBlocks();
+        updateOrderSummaryAndTotal();
+        showScreen(screens.order);
+      });
+
+      // Изменение способа доставки
+      document.getElementById('deliveryMethod').addEventListener('change', toggleDeliveryBlocks);
+      document.getElementById('pickupPoint').addEventListener('change', updateOrderSummaryAndTotal);
+      document.getElementById('addressInput').addEventListener('input', updateOrderSummaryAndTotal);
+      document.getElementById('dateInput').addEventListener('input', updateOrderSummaryAndTotal);
+      document.getElementById('timeSelect').addEventListener('change', updateOrderSummaryAndTotal);
+
+      // Отменить заказ
+      document.getElementById('cancelOrderBtn').addEventListener('click', () => {
+        showScreen(screens.categories);
+      });
+
+      // Подтвердить заказ
+      document.getElementById('confirmOrderBtn').addEventListener('click', () => {
+        if (!checkOrderFormValid()) return;
+        const orderData = collectOrderData();
+        sendOrderToManager(orderData);
+        showSuccess(orderData);
+        state.order.date = orderData.date; // для счетчика
+        updateCartBadge();
+      });
+
+      // Кнопки с экрана успеха
+      document.getElementById('writeManagerBtn').addEventListener('click', () => {
+        window.open('https://t.me/tabachka_777', '_blank');
+      });
+      document.getElementById('toCatalogFromSuccessBtn').addEventListener('click', () => {
+        showScreen(screens.categories);
+      });
+
+      // Иконка корзины
+      document.getElementById('cartIconButton').addEventListener('click', () => {
+        const orderData = state.order.date ? collectOrderData() : null;
+        const cartContent = document.getElementById('cartContent');
+        if (orderData && orderData.number) {
+          cartContent.innerHTML = `
+            <div class="summary-block">
+              <p><strong>${orderData.number}</strong></p>
+              <p>${orderData.product} (${orderData.color})</p>
+              <p>${orderData.deliveryMethod}: ${orderData.address}</p>
+              <p>${orderData.date} ${orderData.time}</p>
+              <p style="color:#d4a843;">${orderData.total}₽</p>
+            </div>
+          `;
+        } else {
+          cartContent.innerHTML = '<p style="color:#aaa;">Корзина пуста</p>';
+        }
+        showScreen(screens.cart);
+      });
+
+      document.getElementById('closeCartBtn').addEventListener('click', () => {
+        showScreen(screens.categories);
+      });
+
+      // Начальный экран
+      showScreen(screens.subscription);
+    }
+
+    // Старт
+    bindEvents();
+    populateTimeOptions();
+    updateCartBadge();
+  })();
+</script>
+</body>
+</html>
